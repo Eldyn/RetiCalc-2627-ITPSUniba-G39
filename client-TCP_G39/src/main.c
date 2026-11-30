@@ -149,6 +149,26 @@ static int read_line(const char *prompt, char *buffer, size_t size)
     return 0;
 }
 
+/*
+ * Reads three integers from stdin. Spaces and newlines are both accepted as
+ * separators, so the numbers can be entered on one line or on separate lines.
+ * Returns 0 on success, 1 on invalid input, and -1 on EOF.
+ */
+static int read_request(int *n1, int *n2, int *n3)
+{
+    int ch;
+
+    if (scanf("%d %d %d", n1, n2, n3) == 3) {
+        while ((ch = getchar()) != '\n' && ch != EOF) {
+        }
+        return 0;
+    }
+
+    while ((ch = getchar()) != '\n' && ch != EOF) {
+    }
+    return ch == EOF ? -1 : 1;
+}
+
 int main(void)
 {
     int exit_code = EXIT_FAILURE;
@@ -221,18 +241,19 @@ int main(void)
     printf("%s\n", line);
 
     for (;;) {
-        char input[MAX_LINE];
         int n1, n2, n3;
+        int request_status;
 
         printf("Inserisci n1 n2 n3: ");
         fflush(stdout);
 
-        if (fgets(input, sizeof(input), stdin) == NULL) {
+        request_status = read_request(&n1, &n2, &n3);
+        if (request_status < 0) {
             break;
         }
-        if (sscanf(input, "%d %d %d", &n1, &n2, &n3) != 3) {
-            fprintf(stderr, "Input non valido\n");
-            break;
+        if (request_status > 0) {
+            fprintf(stderr, "Input non valido: inserisci tre interi\n");
+            continue;
         }
 
         char request[MAX_LINE];

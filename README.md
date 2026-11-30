@@ -26,7 +26,15 @@ gcc -std=c11 -Wall -Wextra -pedantic -o server serverTCP_G39/src/main.c
 gcc -std=c11 -Wall -Wextra -pedantic -o client client-TCP_G39/src/main.c
 ```
 
-Su Windows con MinGW aggiungere `-lws2_32`.
+Su Windows con MinGW, `-lws2_32` va dopo il file sorgente:
+
+```sh
+gcc -std=c11 -Wall -Wextra -pedantic -o server serverTCP_G39/src/main.c -lws2_32
+gcc -std=c11 -Wall -Wextra -pedantic -o client client-TCP_G39/src/main.c -lws2_32
+```
+
+Il linker considera una libreria solo per i simboli già incontrati, quindi
+metterla prima del sorgente non basta.
 
 ## Esecuzione
 

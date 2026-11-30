@@ -1,95 +1,39 @@
-# RetiCalc
+# Consegna TCP — Gruppo G39
 
-ITPS course project (group G39), written in C17 and built with CMake.
+- Protocollo: **TCP**
+- Sistema operativo: **Fedora Linux 44 (Sway)**
 
-## Layout
+## Progetti
 
-```
-.
-├── CMakeLists.txt
-├── CMakePresets.json
-├── src/
-│   ├── TCP/
-│   │   └── main.c
-│   └── UDP/
-│       └── main.c
-└── .github/workflows/build.yml
-```
+| Cartella | Ruolo |
+|---|---|
+| `client-TCP_G39/` | client Eclipse CDT |
+| `serverTCP_G39/` | server Eclipse CDT |
 
-Two independent exam programs are built from the same tree:
+Il client legge da tastiera l'IP e la porta del server, poi invia terne
+`n1 n2 n3`. Il server risponde con `n1 + n2 - n3`; quando il risultato è 100
+invia `QUIT` e chiude la sessione.
 
-| Executable     | Source           |
-| -------------- | ---------------- |
-| `reticalc-tcp` | `src/TCP/main.c` |
-| `reticalc-udp` | `src/UDP/main.c` |
+## Compilazione
 
-## Requirements
+Aprire i due progetti in Eclipse CDT e selezionare la configurazione
+`Debug-Linux`, `Debug-macOS` o `Debug-Windows`.
 
-- CMake 3.20 or newer
-- A C17 compiler:
-  - **Windows:** Visual Studio 2022 (MSVC) or MSYS2 MinGW-w64
-  - **Linux:** GCC or Clang
-  - **macOS:** Xcode Command Line Tools (Apple Clang)
-  - **BSD:** the base Clang (FreeBSD, OpenBSD, NetBSD) or GCC
-- Ninja (optional, used by the default presets; `make` works too)
-
-## Build
-
-### Presets
+Da terminale, su Linux e macOS:
 
 ```sh
-cmake --preset debug
-cmake --build --preset debug
+gcc -std=c11 -Wall -Wextra -pedantic -o server serverTCP_G39/src/main.c
+gcc -std=c11 -Wall -Wextra -pedantic -o client client-TCP_G39/src/main.c
 ```
 
-Use `release` instead of `debug` for an optimised build. Binaries land in
-`build/debug/reticalc-tcp`, `build/debug/reticalc-udp`, and the same under
-`build/release`.
+Su Windows con MinGW aggiungere `-lws2_32`.
 
-On Windows with Visual Studio:
-
-```powershell
-cmake --preset windows-msvc
-cmake --build --preset windows-msvc
-```
-
-With MinGW-w64 (run from an MSYS2 MinGW shell):
+## Esecuzione
 
 ```sh
-cmake --preset windows-mingw
-cmake --build --preset windows-mingw
+./server -p 56700
+./client
 ```
 
-The MSVC build writes `build\msvc\Release\reticalc-tcp.exe` and
-`build\msvc\Release\reticalc-udp.exe`.
-
-### Manual configuration
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-```
-
-On Windows, omit `-DCMAKE_BUILD_TYPE` for the Visual Studio generator and pass
-`--config Release` to the build instead.
-
-Add `-DRETICALC_WERROR=ON` to treat compiler warnings as errors.
-
-## Install
-
-```sh
-cmake --install build/release --prefix "$HOME/.local"
-```
-
-## CI
-
-`.github/workflows/build.yml` builds on every push and pull request:
-
-| Job            | Compiler                     |
-| -------------- | ---------------------------- |
-| `linux-gcc`    | GCC on Ubuntu                |
-| `linux-clang`  | Clang on Ubuntu              |
-| `macos-clang`  | Apple Clang on macOS         |
-| `windows-msvc` | MSVC on Windows              |
-| `windows-mingw`| MinGW-w64 on Windows (MSYS2) |
-| `freebsd-clang`| Clang on FreeBSD             |
+Il client chiede IP e porta. Con il server sulla stessa macchina:
+`127.0.0.1` e `56700`. Il server resta in ascolto dopo ogni sessione.

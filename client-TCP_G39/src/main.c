@@ -208,7 +208,8 @@ int main(void)
 
     if (getpeername(socket_fd, (struct sockaddr *)&peer_addr, &peer_len) == 0 &&
         inet_ntop(AF_INET, &peer_addr.sin_addr, peer_ip, sizeof(peer_ip)) != NULL) {
-        printf("connesso con il server il cui nome IP: %s\n", peer_ip);
+        /* La traccia chiede al client di stampare l'indirizzo del peer con questa dicitura. */
+        printf("connesso con il client il cui nome IP: %s\n", peer_ip);
     }
 
     char line[MAX_LINE];
@@ -220,12 +221,16 @@ int main(void)
     printf("%s\n", line);
 
     for (;;) {
+        char input[MAX_LINE];
         int n1, n2, n3;
 
         printf("Inserisci n1 n2 n3: ");
         fflush(stdout);
 
-        if (scanf("%d %d %d", &n1, &n2, &n3) != 3) {
+        if (fgets(input, sizeof(input), stdin) == NULL) {
+            break;
+        }
+        if (sscanf(input, "%d %d %d", &n1, &n2, &n3) != 3) {
             fprintf(stderr, "Input non valido\n");
             break;
         }

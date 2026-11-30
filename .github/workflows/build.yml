@@ -1,0 +1,48 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux-gcc
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build client and server
+        run: |
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -o client client-TCP_G39/src/main.c
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -o server serverTCP_G39/src/main.c
+
+  macos:
+    name: macos-clang
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build client and server
+        run: |
+          clang -std=c11 -Wall -Wextra -Wpedantic -Werror -o client client-TCP_G39/src/main.c
+          clang -std=c11 -Wall -Wextra -Wpedantic -Werror -o server serverTCP_G39/src/main.c
+
+  windows:
+    name: windows-mingw
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc
+      - name: Build client and server
+        run: |
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -o client.exe client-TCP_G39/src/main.c -lws2_32
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -o server.exe serverTCP_G39/src/main.c -lws2_32
